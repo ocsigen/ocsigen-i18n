@@ -116,7 +116,7 @@ let default_language = En
      Customize these functions if needed.
      For example use a scoped reference if you are using Eliom
      and want the language to depend on a session/tab or session group. *)
-let _language_ = default_language
+let _language_ = ref default_language
 let get_language () = !_language_
 let set_language language = _language_ := language
 
@@ -124,7 +124,11 @@ module Tr = struct
   let foo ?(lang = get_language ()) ()  () =
     match lang with
     | En -> "This is a simple key."
-    | Fr -> "Ceci est une clé toute simple."
+    | Fr -> "Ceci est une cl\195\169 toute simple."
+  let a_human ?(lang = get_language ()) ()  () =
+    match lang with
+    | En -> "a human"
+    | Fr -> "un humain"
   let bar ?(lang = get_language ()) () ~x () =
     match lang with
     | En -> String.concat "" ["I am ";x;"."]

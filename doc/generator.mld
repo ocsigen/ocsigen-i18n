@@ -70,7 +70,7 @@ module Tr = struct
 let foo ?(lang = get_language ()) () () =
   match lang with
   | En -> "This is a simple key."
-  | Fr -> "Ceci est une clé toute simple."
+  | Fr -> "Ceci est une cl\195\169 toute simple."
 ...
 end
 v}
