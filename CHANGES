@@ -1,3 +1,8 @@
+## Unreleased
+
+* The PPX library has an interface: `Ppx.I18n_ppx_rewriter` no longer
+  exposes the rewriter internals. Use the PPX through its options.
+
 ## 6.0.0 (2026-10-30)
 
 Breaking changes:
