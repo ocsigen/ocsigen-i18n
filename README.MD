@@ -83,14 +83,14 @@ and the corresponding text in different languages in other columns.
 ```
 usage: ocsigen-i18n [options] [< input] [> output]
   --languages         Comma-separated languages (e.g. en,fr-fr, or Foo.Fr,Foo.Us if using external types). Must be ordered as in source TSV file.
-  --default-language  Set the default language (if not specified, the first one in --languages will be the default).
+  --default-language  Set the default language (default is the first one in --languages).
   --input-file        TSV file containing keys and translations. If option is omitted or set to -, read on stdin.
-  --output-file       File TSV file containing keys and translations. If option is omitted or set to -, write on stdout.
+  --output-file       Generated OCaml file. If option is omitted or set to -, write on stdout.
   --external-type     Values passed to --languages option come from a predefined type (do not generate the type nor from/to string functions).
   --primary           Generated file is secondary and depends on given primary file.
-  --eliom             Generate code for a client-server Eliom app
-  --tyxml             Generate code for a Tyxml-based app (for example a server-side Eliom app)
-  --header            Generate only the file header 
+  --eliom             Generate code for a client-server Eliom app (implies --tyxml).
+  --tyxml             Generate code for a Tyxml-based app (for example a server-side Eliom app).
+  --header            Generate only the file header.
   -help               Display this list of options
   --help              Display this list of options
 ```
