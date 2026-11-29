@@ -59,7 +59,7 @@ the default will generate HTML elements:
 The PPX will generate an HTML fragment as a list of Tyxml elements.
 If you want a string
 instead of a list of elements, prefix the variable name by `S.`, e.g.
-`[%i18n S.bar ~s:[%i18n S.a_human]]`.
+`[%i18n S.bar ~x:[%i18n S.a_human]]`.
 
 ### Notes about the templates
 
@@ -180,8 +180,10 @@ Example: `(preprocess (pps ocsigen-i18n -- --default-module Example_i18n))` in y
 Or, without Dune, use option `-ppx 'ocsigen-i18n-rewriter --default-module Example_i18n'`.
 
 This will call the right function turning
-`[%i18n foo]` into `DEFAULT.foo ()`,
-`[%i18n S.bar ~x:"foo"]` into `DEFAULT.S.bar ~x:"foo" ()]` and so on...
+`[%i18n foo]` into `DEFAULT.Tr.foo () ()`,
+`[%i18n S.bar ~x:"foo"]` into `DEFAULT.Tr.S.bar () ~x:"foo" ()` and so on.
+The functions are always looked up in the `Tr` module of the generated file.
+`S` (string versions) only exists with `--tyxml` or `--eliom`.
 
 #### Using several TSV files
 
@@ -190,8 +192,8 @@ from different TSV files. One of those will be the "default" one.
 
 To specify a different module from the default one, you can do so using
 expressions such as these:
- - `[%i18n MyI18n.foo]` will become `MyI18n.foo ()`
- - `[%i18n MyI18n.S.bar ~x:[%i18n S.foo]]` will become `MyI18n.S.bar ~x:(DEFAULT.S.foo ()) ()`
+ - `[%i18n MyI18n.foo]` will become `MyI18n.Tr.foo () ()`
+ - `[%i18n MyI18n.S.bar ~x:[%i18n S.foo]]` will become `MyI18n.Tr.S.bar () ~x:(DEFAULT.Tr.S.foo () ()) ()`
 
 Because the rewriter infers your module from the module-path of your expression,
 it needs to make the assumption that a module named `S` will *always* be
@@ -209,7 +211,7 @@ This is redundant and heavy. So, **if you like**, you can auto-prefix and auto-s
 Calling the rewriter with `-ppx 'ocsigen-i18n-rewriter --prefix Pr_ --suffix _i18n --default-module DEFAULT'`
 will prefix and suffix all **custom modules** (i.e. not the `DEFAULT` one) with `Pr_` and `_i18n`.
 
-As such, `[%i18n Feature.foo]` will become `Pr_Feature_i18n.foo ()`,
+As such, `[%i18n Feature.foo]` will become `Pr_Feature_i18n.Tr.foo () ()`,
 allowing for clearer and more readable expressions.
 
 The prefix *must* begin with a capital letter, to make it a legit module name start.

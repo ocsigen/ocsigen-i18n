@@ -24,17 +24,28 @@ v}
 
 {1 Expressions}
 
-The PPX supports the following forms:
+The rewriter always looks for the functions in the [Tr] module of the
+generated file. The generated functions take [()] before and after
+their labelled arguments (except [?lang], which comes first), and the
+rewriter adds both. The PPX supports the following forms:
 
 {t
-  | Expression | Meaning |
-  |------------|---------|
-  | [[%i18n foo]] | Calls [MyI18n.Tr.foo ()] (HTML) |
-  | [[%i18n S.foo]] | Calls [MyI18n.S.foo ()] (string) |
-  | [[%i18n bar ~x:expr]] | Passes a labelled argument |
-  | [[%i18n OtherMod.foo]] | Calls [OtherMod.Tr.foo ()] |
-  | [[%i18n OtherMod.S.foo]] | Calls [OtherMod.S.foo ()] |
+  | Expression | Expansion |
+  |------------|-----------|
+  | [[%i18n foo]] | [MyI18n.Tr.foo () ()] |
+  | [[%i18n S.foo]] | [MyI18n.Tr.S.foo () ()] |
+  | [[%i18n bar ~x:expr]] | [MyI18n.Tr.bar () ~x:expr ()] |
+  | [[%i18n foo ~lang:MyI18n.Fr]] | [MyI18n.Tr.foo () ~lang:MyI18n.Fr ()] |
+  | [[%i18n OtherMod.foo]] | [OtherMod.Tr.foo () ()] |
+  | [[%i18n OtherMod.S.foo]] | [OtherMod.Tr.S.foo () ()] |
 }
+
+In the default mode, [Tr.foo] returns a string. With [--tyxml] or
+[--eliom], it returns a list of HTML elements, and [Tr.S.foo] returns
+the string version. There is no [S] module in the default mode.
+
+Without [~lang], the current language is used (see [get_language] in
+the generated file).
 
 {1 Module affixing}
 
@@ -46,7 +57,8 @@ auto-prefix and auto-suffix module names:
 v}
 
 With this configuration, [[%i18n Feature.foo]] becomes
-[Pr_Feature_i18n.Tr.foo ()].
+[Pr_Feature_i18n.Tr.foo () ()]. The default module is not affixed:
+[[%i18n foo]] still becomes [MyI18n.Tr.foo () ()].
 
 {b Important:} Do not name your i18n file [s.tsv], as [S] is
 reserved for the string module.
