@@ -16,7 +16,7 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 *)
 
-(* Warning: Tsv file need to end with '\r' *)
+(* The last line of the TSV file may omit its final newline. *)
 {
 type i18n_expr =
   | Var of string                    (* {{ user }} *)
