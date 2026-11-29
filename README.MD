@@ -76,7 +76,7 @@ Variable name used twice refers to the same argument.
 
 ## ocsigen-i18n
 
-Use command `ocsigen_i18n` to generate OCaml values for each text entry found in a tab-separated values file.
+Use command `ocsigen-i18n` to generate OCaml values for each text entry found in a tab-separated values file.
 The TSV file contains a key in the first column (which will be used as OCaml function names),
 and the corresponding text in different languages in other columns.
 
@@ -218,6 +218,20 @@ The prefix *must* begin with a capital letter, to make it a legit module name st
 
 If you use these options, note that your file will need to account for the capital in the middle part.
 `[%i18n Module.entry]` still needs `Module` to be a module name.
+
+### ocsigen-i18n-checker
+
+`ocsigen-i18n-checker` lists the keys of a TSV file that no `[%i18n ...]`
+expression uses. It is a standalone program, not a PPX. It reads the TSV
+file on its standard input, parses the source files given as arguments
+(`.ml` or `.eliom`), and prints the unused keys, one per line:
+
+```sh
+ocsigen-i18n-checker src/*.ml src/*.eliom < example_i18n.tsv
+```
+
+Keys are matched by name only: `[%i18n foo]`, `[%i18n S.foo]` and
+`[%i18n OtherMod.foo]` all mark `foo` as used.
 
 ## Installation
 
