@@ -59,7 +59,7 @@ the default will generate HTML elements:
 The PPX will generate an HTML fragment as a list of Tyxml elements.
 If you want a string
 instead of a list of elements, prefix the variable name by `S.`, e.g.
-`[%i18n S.bar ~s:[%i18n S.a_human]]`.
+`[%i18n S.bar ~x:[%i18n S.a_human]]`.
 
 ### Notes about the templates
 
@@ -76,21 +76,21 @@ Variable name used twice refers to the same argument.
 
 ## ocsigen-i18n
 
-Use command `ocsigen_i18n` to generate OCaml values for each text entry found in a tab-separated values file.
+Use command `ocsigen-i18n` to generate OCaml values for each text entry found in a tab-separated values file.
 The TSV file contains a key in the first column (which will be used as OCaml function names),
 and the corresponding text in different languages in other columns.
 
 ```
 usage: ocsigen-i18n [options] [< input] [> output]
   --languages         Comma-separated languages (e.g. en,fr-fr, or Foo.Fr,Foo.Us if using external types). Must be ordered as in source TSV file.
-  --default-language  Set the default language (if not specified, the first one in --languages will be the default).
+  --default-language  Set the default language (default is the first one in --languages).
   --input-file        TSV file containing keys and translations. If option is omitted or set to -, read on stdin.
-  --output-file       File TSV file containing keys and translations. If option is omitted or set to -, write on stdout.
+  --output-file       Generated OCaml file. If option is omitted or set to -, write on stdout.
   --external-type     Values passed to --languages option come from a predefined type (do not generate the type nor from/to string functions).
   --primary           Generated file is secondary and depends on given primary file.
-  --eliom             Generate code for a client-server Eliom app
-  --tyxml             Generate code for a Tyxml-based app (for example a server-side Eliom app)
-  --header            Generate only the file header 
+  --eliom             Generate code for a client-server Eliom app (implies --tyxml).
+  --tyxml             Generate code for a Tyxml-based app (for example a server-side Eliom app).
+  --header            Generate only the file header.
   -help               Display this list of options
   --help              Display this list of options
 ```
@@ -116,7 +116,7 @@ let default_language = En
      Customize these functions if needed.
      For example use a scoped reference if you are using Eliom
      and want the language to depend on a session/tab or session group. *)
-let _language_ = default_language
+let _language_ = ref default_language
 let get_language () = !_language_
 let set_language language = _language_ := language
 
@@ -124,7 +124,11 @@ module Tr = struct
   let foo ?(lang = get_language ()) ()  () =
     match lang with
     | En -> "This is a simple key."
-    | Fr -> "Ceci est une clé toute simple."
+    | Fr -> "Ceci est une cl\195\169 toute simple."
+  let a_human ?(lang = get_language ()) ()  () =
+    match lang with
+    | En -> "a human"
+    | Fr -> "un humain"
   let bar ?(lang = get_language ()) () ~x () =
     match lang with
     | En -> String.concat "" ["I am ";x;"."]
@@ -180,8 +184,10 @@ Example: `(preprocess (pps ocsigen-i18n -- --default-module Example_i18n))` in y
 Or, without Dune, use option `-ppx 'ocsigen-i18n-rewriter --default-module Example_i18n'`.
 
 This will call the right function turning
-`[%i18n foo]` into `DEFAULT.foo ()`,
-`[%i18n S.bar ~x:"foo"]` into `DEFAULT.S.bar ~x:"foo" ()]` and so on...
+`[%i18n foo]` into `DEFAULT.Tr.foo () ()`,
+`[%i18n S.bar ~x:"foo"]` into `DEFAULT.Tr.S.bar () ~x:"foo" ()` and so on.
+The functions are always looked up in the `Tr` module of the generated file.
+`S` (string versions) only exists with `--tyxml` or `--eliom`.
 
 #### Using several TSV files
 
@@ -190,8 +196,8 @@ from different TSV files. One of those will be the "default" one.
 
 To specify a different module from the default one, you can do so using
 expressions such as these:
- - `[%i18n MyI18n.foo]` will become `MyI18n.foo ()`
- - `[%i18n MyI18n.S.bar ~x:[%i18n S.foo]]` will become `MyI18n.S.bar ~x:(DEFAULT.S.foo ()) ()`
+ - `[%i18n MyI18n.foo]` will become `MyI18n.Tr.foo () ()`
+ - `[%i18n MyI18n.S.bar ~x:[%i18n S.foo]]` will become `MyI18n.Tr.S.bar () ~x:(DEFAULT.Tr.S.foo () ()) ()`
 
 Because the rewriter infers your module from the module-path of your expression,
 it needs to make the assumption that a module named `S` will *always* be
@@ -209,13 +215,27 @@ This is redundant and heavy. So, **if you like**, you can auto-prefix and auto-s
 Calling the rewriter with `-ppx 'ocsigen-i18n-rewriter --prefix Pr_ --suffix _i18n --default-module DEFAULT'`
 will prefix and suffix all **custom modules** (i.e. not the `DEFAULT` one) with `Pr_` and `_i18n`.
 
-As such, `[%i18n Feature.foo]` will become `Pr_Feature_i18n.foo ()`,
+As such, `[%i18n Feature.foo]` will become `Pr_Feature_i18n.Tr.foo () ()`,
 allowing for clearer and more readable expressions.
 
 The prefix *must* begin with a capital letter, to make it a legit module name start.
 
 If you use these options, note that your file will need to account for the capital in the middle part.
 `[%i18n Module.entry]` still needs `Module` to be a module name.
+
+### ocsigen-i18n-checker
+
+`ocsigen-i18n-checker` lists the keys of a TSV file that no `[%i18n ...]`
+expression uses. It is a standalone program, not a PPX. It reads the TSV
+file on its standard input, parses the source files given as arguments
+(`.ml` or `.eliom`), and prints the unused keys, one per line:
+
+```sh
+ocsigen-i18n-checker src/*.ml src/*.eliom < example_i18n.tsv
+```
+
+Keys are matched by name only: `[%i18n foo]`, `[%i18n S.foo]` and
+`[%i18n OtherMod.foo]` all mark `foo` as used.
 
 ## Installation
 
