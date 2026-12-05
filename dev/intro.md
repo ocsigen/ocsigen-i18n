@@ -19,7 +19,7 @@ The package provides three executables:
 
 - **ocsigen-i18n**: generates an OCaml (or Eliom) file from a TSV file
 - **ocsigen-i18n-rewriter**: PPX extension for the `[%i18n ...]` syntax
-- **ocsigen-i18n-checker**: PPX checker for i18n expressions
+- **ocsigen-i18n-checker**: lists the keys of a TSV file that your code does not use (see [PPX rewriter](./ppx.md))
 For backward compatibility, **ocsigen-i18n-generator** is provided as an alias for `ocsigen-i18n --eliom`.
 
 ## Quick start

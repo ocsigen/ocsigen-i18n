@@ -158,7 +158,7 @@ module Tr = struct
 let foo ?(lang = get_language ()) () () =
   match lang with
   | En -&gt; &quot;This is a simple key.&quot;
-  | Fr -&gt; &quot;Ceci est une clé toute simple.&quot;
+  | Fr -&gt; &quot;Ceci est une cl\195\169 toute simple.&quot;
 ...
 end</pre><h2 id="dune-integration">Dune integration</h2><p>Use a dune rule to generate the OCaml file from your TSV file:</p><pre>(rule
  (target example_i18n.ml)
